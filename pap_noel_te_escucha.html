@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Papá Noel Te Escucha 🎅 - Taller Mágico del Polo Norte</title>
+  <!-- Tailwind CSS para diseño responsivo y limpio -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografías amigables y cálidas para niños -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-night-top: #071226;
+      --bg-night-mid: #0f2447;
+      --bg-warm-floor: #2c1614;
+      --santa-red: #d9262e;
+      --santa-red-dark: #a6171d;
+      --gold-magic: #fbbf24;
+      --gold-glow: rgba(251, 191, 36, 0.55);
+      --pine-green: #15803d;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 50% 25%, #183668 0%, #0b1933 55%, #060e1f 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+    }
+
+    /* Lienzo de nieve */
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Guirnalda de luces navideñas superiores */
+    .christmas-lights {
+      position: relative;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      width: 100%;
+      padding: 0 8px;
+      z-index: 20;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .light-bulb {
+      width: 14px;
+      height: 22px;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      position: relative;
+      margin-top: 6px;
+      animation: twinkle 1.8s infinite alternate ease-in-out;
+    }
+
+    .light-bulb::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 3px;
+      width: 8px;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 2px;
+    }
+
+    .light-red { background: #ff4d4d; box-shadow: 0 0 14px 4px rgba(255, 77, 77, 0.8); animation-delay: 0s; }
+    .light-gold { background: #ffd43b; box-shadow: 0 0 14px 4px rgba(255, 212, 59, 0.8); animation-delay: 0.45s; }
+    .light-green { background: #40c057; box-shadow: 0 0 14px 4px rgba(64, 192, 87, 0.8); animation-delay: 0.9s; }
+    .light-blue { background: #4dabf7; box-shadow: 0 0 14px 4px rgba(77, 171, 247, 0.8); animation-delay: 1.35s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* Fondo decorativo del taller navideño */
+    .workshop-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    /* Resplandor de chimenea y árbol */
+    .fireplace-glow {
+      position: absolute;
+      bottom: -40px;
+      right: 5%;
+      width: 320px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(251, 146, 60, 0.28) 0%, rgba(239, 68, 68, 0.1) 50%, transparent 75%);
+      filter: blur(18px);
+      animation: fireFlicker 2.6s infinite alternate ease-in-out;
+    }
+
+    .tree-glow {
+      position: absolute;
+      bottom: 10%;
+      left: 4%;
+      width: 280px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(34, 197, 94, 0.22) 0%, rgba(250, 204, 21, 0.12) 45%, transparent 75%);
+      filter: blur(20px);
+    }
+
+    @keyframes fireFlicker {
+      0% { transform: scale(0.96); opacity: 0.75; }
+      100% { transform: scale(1.06); opacity: 1; }
+    }
+
+    /* Contenedor del Avatar de Papá Noel */
+    .santa-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Aura mágica según el estado de Papá Noel */
+    .santa-aura {
+      position: absolute;
+      width: 270px;
+      height: 270px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.28) 0%, rgba(217, 38, 46, 0.12) 55%, transparent 75%);
+      transition: all 0.45s ease;
+      z-index: 0;
+    }
+
+    .state-escuchando .santa-aura {
+      background: radial-gradient(circle, rgba(74, 222, 128, 0.42) 0%, rgba(250, 204, 21, 0.22) 55%, transparent 75%);
+      animation: listenPulse 1.4s infinite ease-in-out;
+    }
+
+    .state-hablando .santa-aura {
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.48) 0%, rgba(248, 113, 113, 0.25) 55%, transparent 75%);
+      animation: talkPulse 0.65s infinite alternate ease-in-out;
+    }
+
+    .state-pensando .santa-aura {
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.4) 0%, rgba(192, 132, 252, 0.2) 55%, transparent 75%);
+    }
+
+    @keyframes listenPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.75; }
+      50% { transform: scale(1.14); opacity: 1; }
+    }
+
+    @keyframes talkPulse {
+      0% { transform: scale(0.98); }
+      100% { transform: scale(1.08); }
+    }
+
+    /* Animaciones SVG internas de Papá Noel */
+    #santa-svg {
+      position: relative;
+      z-index: 2;
+      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.45));
+      animation: santaBreathe 3.8s infinite ease-in-out;
+      transform-origin: center bottom;
+      transition: transform 0.35s ease;
+    }
+
+    .state-escuchando #santa-svg {
+      transform: rotate(-3deg) scale(1.03);
+    }
+
+    .state-pensando #santa-svg {
+      transform: rotate(2.5deg) translateY(-3px);
+    }
+
+    .state-hablando #santa-svg {
+      animation: santaTalkBounce 0.55s infinite alternate ease-in-out;
+    }
+
+    @keyframes santaBreathe {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-4px) scaleY(1.012); }
+    }
+
+    @keyframes santaTalkBounce {
+      0% { transform: translateY(0px) scale(1.01); }
+      100% { transform: translateY(-5px) scale(1.03); }
+    }
+
+    /* Parpadeo natural de ojos */
+    .santa-eyelid {
+      transform-origin: center;
+      animation: blinkEyes 4.5s infinite;
+    }
+
+    @keyframes blinkEyes {
+      0%, 94%, 98%, 100% { transform: scaleY(0); }
+      96% { transform: scaleY(1); }
+    }
+
+    /* Estrellitas girando cuando piensa */
+    .thinking-stars {
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .state-pensando .thinking-stars {
+      opacity: 1;
+      animation: spinSlow 4s linear infinite;
+      transform-origin: 150px 55px;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Ondas sonoras cuando escucha */
+    .listening-waves {
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .state-escuchando .listening-waves {
+      opacity: 1;
+    }
+
+    .wave-ring {
+      animation: waveExpand 1.6s infinite ease-out;
+      transform-origin: center;
+    }
+    .wave-ring-2 {
+      animation-delay: 0.6s;
+    }
+
+    @keyframes waveExpand {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      100% { transform: scale(1.32); opacity: 0; }
+    }
+
+    /* Botones mágicos táctiles */
+    .btn-magic {
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.28), 0 10px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-magic:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .btn-magic:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28), 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-magic:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Burbujas del chat */
+    .chat-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chat-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.3);
+      border-radius: 999px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.45);
+      border-radius: 999px;
+    }
+
+    .bubble-enter {
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body class="selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- Lienzo de nieve suave -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Escenario decorativo del Taller de Papá Noel (SVG vectorial de fondo) -->
+  <div class="workshop-backdrop" aria-hidden="true">
+    <div class="tree-glow"></div>
+    <div class="fireplace-glow"></div>
+
+    <!-- Árbol de Navidad iluminado a la izquierda (visible en pantallas medianas y grandes) -->
+    <svg class="hidden md:block absolute bottom-0 left-2 w-64 h-96 opacity-90" viewBox="0 0 260 380" fill="none">
+      <!-- Tronco -->
+      <rect x="112" y="320" width="36" height="55" rx="6" fill="#5c3a21" />
+      <!-- Capas de pino -->
+      <polygon points="130,30 50,150 210,150" fill="#14532d" />
+      <polygon points="130,90 35,230 225,230" fill="#166534" />
+      <polygon points="130,160 20,325 240,325" fill="#15803d" />
+      <!-- Estrella dorada -->
+      <polygon points="130,8 137,24 155,26 141,37 145,54 130,45 115,54 119,37 105,26 123,24" fill="#fbbf24" />
+      <!-- Esferas de colores -->
+      <circle cx="105" cy="125" r="7" fill="#ef4444" />
+      <circle cx="155" cy="135" r="7" fill="#fbbf24" />
+      <circle cx="85" cy="205" r="8" fill="#38bdf8" />
+      <circle cx="135" cy="195" r="8" fill="#f43f5e" />
+      <circle cx="178" cy="212" r="8" fill="#fbbf24" />
+      <circle cx="70" cy="290" r="9" fill="#fbbf24" />
+      <circle cx="122" cy="280" r="9" fill="#ef4444" />
+      <circle cx="185" cy="295" r="9" fill="#38bdf8" />
+      <!-- Regalos al pie del árbol -->
+      <rect x="35" y="330" width="48" height="45" rx="6" fill="#dc2626" />
+      <rect x="55" y="330" width="8" height="45" fill="#fbbf24" />
+      <rect x="35" y="348" width="48" height="8" fill="#fbbf24" />
+
+      <rect x="172" y="338" width="54" height="37" rx="6" fill="#2563eb" />
+      <rect x="195" y="338" width="8" height="37" fill="#f8fafc" />
+      <rect x="172" y="352" width="54" height="8" fill="#f8fafc" />
+    </svg>
+
+    <!-- Chimenea cálida y regalos a la derecha -->
+    <svg class="hidden lg:block absolute bottom-0 right-4 w-72 h-80 opacity-90" viewBox="0 0 280 320" fill="none">
+      <!-- Estructura de ladrillo -->
+      <rect x="35" y="70" width="210" height="250" rx="10" fill="#7f1d1d" />
+      <rect x="22" y="56" width="236" height="22" rx="8" fill="#451a03" />
+      <!-- Interior oscuro de chimenea -->
+      <path d="M75 320 V175 C75 140 205 140 205 175 V320 Z" fill="#1c1917" />
+      <!-- Fuego cálido -->
+      <path d="M140 215 C162 245 172 275 140 305 C108 275 118 245 140 215 Z" fill="#f97316" />
+      <path d="M140 242 C154 260 158 282 140 302 C122 282 126 260 140 242 Z" fill="#fde047" />
+      <!-- Calcetines navideños -->
+      <path d="M70 78 V115 C70 126 54 128 54 138 C54 146 66 148 76 142 C85 136 86 125 86 115 V78 Z" fill="#dc2626" />
+      <rect x="68" y="76" width="20" height="10" rx="3" fill="#f8fafc" />
+      <path d="M195 78 V115 C195 126 179 128 179 138 C179 146 191 148 201 142 C210 136 211 125 211 115 V78 Z" fill="#16a34a" />
+      <rect x="193" y="76" width="20" height="10" rx="3" fill="#f8fafc" />
+    </svg>
+  </div>
+
+  <!-- Guirnalda superior de luces navideñas -->
+  <header class="relative z-20">
+    <div class="christmas-lights" id="lights-bar" aria-hidden="true"></div>
+
+    <!-- Barra superior de navegación y control parental -->
+    <div class="max-w-5xl mx-auto px-4 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <span class="text-3xl sm:text-4xl drop-shadow" role="img" aria-label="Papá Noel">🎅</span>
+        <div>
+          <h1 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-wide text-amber-300 drop-shadow">
+            PAPÁ NOEL TE ESCUCHA
+          </h1>
+          <p class="text-xs sm:text-sm text-sky-200/90 font-semibold">
+            En vivo desde el Taller Mágico del Polo Norte ✨
+          </p>
+        </div>
+      </div>
+
+      <!-- Controles superiores: Sonido, Modo IA, Control Adultos -->
+      <div class="flex items-center gap-2">
+        <span id="ai-mode-badge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-950/80 border border-emerald-400/40 text-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Modo Mágico Local (Gratis)
+        </span>
+
+        <button id="btn-toggle-sfx" type="button" title="Activar o desactivar sonidos navideños"
+          class="p-2.5 rounded-2xl bg-slate-800/80 hover:bg-slate-700/90 border border-amber-300/30 text-amber-200 transition flex items-center gap-1.5 text-xs sm:text-sm font-bold">
+          <span id="sfx-icon">🔔</span>
+          <span class="hidden md:inline" id="sfx-label">Sonidos: Sí</span>
+        </button>
+
+        <button id="btn-open-parent-modal" type="button"
+          class="px-3 py-2.5 rounded-2xl bg-slate-800/85 hover:bg-slate-700 border border-sky-300/30 text-sky-100 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+          <span>🔒</span>
+          <span>Adultos</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="relative z-10 max-w-4xl mx-auto px-3 sm:px-6 pb-10 flex flex-col items-center">
+
+    <!-- Indicador de niño identificado -->
+    <div id="child-banner" class="mt-1 mb-2 px-4 py-1.5 rounded-full bg-red-900/75 border border-amber-300/40 text-amber-100 text-sm font-bold flex items-center gap-2 shadow-lg">
+      <span>🎄</span>
+      <span id="child-banner-text">Visitante especial del Polo Norte</span>
+    </div>
+
+    <!-- ESCENARIO CENTRAL DE PAPÁ NOEL (SVG EXPRESIVO Y ANIMADO) -->
+    <section aria-label="Papá Noel interactivo" class="w-full flex flex-col items-center my-1">
+      <div id="santa-container" class="santa-stage state-sonriendo">
+        <div class="santa-aura"></div>
+
+        <!-- Ilustración SVG detallada de Papá Noel con expresiones articuladas -->
+        <svg id="santa-svg" class="w-56 h-56 sm:w-64 sm:h-64 md:w-72 md:h-72" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Ondas sonoras cuando escucha -->
+          <g class="listening-waves">
+            <circle cx="150" cy="155" r="118" stroke="#4ade80" stroke-width="3" stroke-dasharray="10 8" class="wave-ring" />
+            <circle cx="150" cy="155" r="130" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="6 10" class="wave-ring wave-ring-2" />
+          </g>
+
+          <!-- Estrellitas cuando piensa -->
+          <g class="thinking-stars">
+            <path d="M75 55 L78 63 L86 66 L78 69 L75 77 L72 69 L64 66 L72 63 Z" fill="#fde047" />
+            <path d="M225 50 L228 58 L236 61 L228 64 L225 72 L222 64 L214 61 L222 58 Z" fill="#38bdf8" />
+            <circle cx="150" cy="24" r="4" fill="#fbbf24" />
+          </g>
+
+          <!-- Hombros y abrigo rojo -->
+          <path d="M48 292 C52 232 95 212 150 212 C205 212 248 232 252 292 Z" fill="#d9262e" />
+          <!-- Franja blanca central del abrigo -->
+          <rect x="136" y="220" width="28" height="72" rx="8" fill="#f8fafc" />
+          <!-- Botones dorados -->
+          <circle cx="150" cy="256" r="5" fill="#fbbf24" />
+          <circle cx="150" cy="278" r="5" fill="#fbbf24" />
+
+          <!-- Orejas -->
+          <circle cx="84" cy="148" r="16" fill="#f6bd9b" />
+          <circle cx="216" cy="148" r="16" fill="#f6bd9b" />
+
+          <!-- Rostro cálido -->
+          <ellipse cx="150" cy="146" rx="64" ry="62" fill="#fed7bd" />
+
+          <!-- Mejillas sonrosadas -->
+          <ellipse cx="108" cy="160" rx="14" ry="9" fill="#fb7185" opacity="0.55" />
+          <ellipse cx="192" cy="160" rx="14" ry="9" fill="#fb7185" opacity="0.55" />
+
+          <!-- Gran Barba Blanca Esponjosa -->
+          <path d="M84 146 C78 195 102 252 150 258 C198 252 222 195 216 146 C206 168 184 176 150 176 C116 176 94 168 84 146 Z" fill="#ffffff" />
+          <!-- Volumen extra de barba -->
+          <circle cx="110" cy="212" r="24" fill="#f8fafc" />
+          <circle cx="190" cy="212" r="24" fill="#f8fafc" />
+          <circle cx="150" cy="232" r="28" fill="#ffffff" />
+
+          <!-- Boca articulada (cambia dinámicamente con JS al hablar/sonreír) -->
+          <g id="santa-mouth-group">
+            <!-- Sonrisa base cálida -->
+            <path id="santa-mouth-smile" d="M132 184 Q150 202 168 184" stroke="#9f1239" stroke-width="5" stroke-linecap="round" fill="none" />
+            <!-- Boca abierta para hablar -->
+            <ellipse id="santa-mouth-open" cx="150" cy="188" rx="13" ry="3" fill="#881337" opacity="0" />
+            <!-- Lengua suave cuando abre mucho la boca -->
+            <ellipse id="santa-tongue" cx="150" cy="193" rx="7" ry="3" fill="#fb7185" opacity="0" />
+          </g>
+
+          <!-- Bigote blanco frondoso -->
+          <path d="M150 166 C134 158 104 164 98 182 C114 185 136 180 150 172 Z" fill="#f1f5f9" />
+          <path d="M150 166 C166 158 196 164 202 182 C186 185 164 180 150 172 Z" fill="#f1f5f9" />
+
+          <!-- Nariz redonda y simpática -->
+          <ellipse cx="150" cy="156" rx="14" ry="11" fill="#f43f5e" />
+          <ellipse cx="145" cy="152" rx="4.5" ry="3" fill="#fda4af" opacity="0.8" />
+
+          <!-- Ojos expresivos -->
+          <g id="santa-eyes">
+            <!-- Ojo izquierdo -->
+            <circle cx="122" cy="132" r="9.5" fill="#ffffff" />
+            <circle id="pupil-left" cx="123" cy="132" r="5" fill="#1e293b" />
+            <circle cx="125" cy="130" r="2" fill="#ffffff" />
+            <!-- Párpado izquierdo -->
+            <ellipse class="santa-eyelid" cx="122" cy="132" rx="10" ry="10" fill="#fed7bd" />
+
+            <!-- Ojo derecho -->
+            <circle cx="178" cy="132" r="9.5" fill="#ffffff" />
+            <circle id="pupil-right" cx="177" cy="132" r="5" fill="#1e293b" />
+            <circle cx="179" cy="130" r="2" fill="#ffffff" />
+            <!-- Párpado derecho -->
+            <ellipse class="santa-eyelid" cx="178" cy="132" rx="10" ry="10" fill="#fed7bd" />
+          </g>
+
+          <!-- Gafas redondas doradas -->
+          <circle cx="122" cy="133" r="16" stroke="#fbbf24" stroke-width="3" fill="rgba(255,255,255,0.08)" />
+          <circle cx="178" cy="133" r="16" stroke="#fbbf24" stroke-width="3" fill="rgba(255,255,255,0.08)" />
+          <path d="M138 133 Q150 129 162 133" stroke="#fbbf24" stroke-width="3" fill="none" />
+
+          <!-- Cejas blancas expresivas -->
+          <path id="brow-left" d="M106 113 Q122 105 136 114" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none" />
+          <path id="brow-right" d="M164 114 Q178 105 194 113" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none" />
+
+          <!-- Gorro de Papá Noel -->
+          <path d="M84 98 C92 42 155 24 212 56 C236 70 250 96 254 116 C236 112 224 102 214 94 C180 86 118 86 84 98 Z" fill="#d9262e" />
+          <!-- Pompón blanco -->
+          <circle cx="256" cy="118" r="16" fill="#ffffff" />
+          <!-- Borde de peluche blanco del gorro -->
+          <rect x="76" y="86" width="148" height="24" rx="12" fill="#ffffff" />
+        </svg>
+
+        <!-- Etiqueta visual de estado actual de Papá Noel -->
+        <div id="santa-status-pill"
+          class="mt-1 px-5 py-2 rounded-full bg-slate-900/90 border-2 border-amber-300/60 text-amber-200 font-display text-base sm:text-lg font-semibold shadow-xl flex items-center gap-2.5">
+          <span id="status-dot" class="w-3 h-3 rounded-full bg-amber-400"></span>
+          <span id="status-text">Papá Noel está sonriendo y listo para saludarte</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BURBUJA PRINCIPAL DE DIÁLOGO DE PAPÁ NOEL -->
+    <section aria-live="polite" class="w-full max-w-2xl mt-3">
+      <div class="relative bg-gradient-to-b from-slate-900/95 to-slate-950/95 border-2 border-amber-400/50 rounded-3xl p-4 sm:p-6 shadow-2xl">
+        <div class="flex items-start justify-between gap-3 mb-2">
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-amber-300">
+            <span>✨</span> Papá Noel dice:
+          </span>
+          <button id="btn-repeat" type="button"
+            class="px-3 py-1.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/40 text-amber-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition"
+            title="Volver a escuchar lo que dijo Papá Noel">
+            <span>🔊</span>
+            <span>Repetir respuesta</span>
+          </button>
+        </div>
+
+        <p id="santa-speech-text" class="text-lg sm:text-xl md:text-2xl leading-relaxed font-semibold text-white">
+          «¡Jo, jo, jo! Pulsa el botón rojo de abajo para comenzar nuestra charla mágica.»
+        </p>
+
+        <!-- Transcripción en vivo de lo que dice el niño -->
+        <div id="live-transcript-box" class="hidden mt-3 pt-3 border-t border-slate-700/80 flex items-center gap-2 text-emerald-300 text-sm sm:text-base italic">
+          <span class="animate-pulse">🎙️</span>
+          <span id="live-transcript-text">Escuchando tu voz...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTONERA GRANDE Y ACCESIBLE PARA NIÑOS -->
+    <section aria-label="Controles de conversación" class="w-full max-w-2xl mt-4 flex flex-col gap-3">
+      <!-- Fila principal de botones grandes -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="btn-start" type="button"
+          class="btn-magic py-4 px-5 rounded-3xl bg-gradient-to-b from-red-500 to-red-700 border-2 border-amber-300/60 text-white font-display text-lg sm:text-xl font-bold flex items-center justify-center gap-3">
+          <span class="text-2xl">🎄</span>
+          <span id="btn-start-label">Comenzar conversación</span>
+        </button>
+
+        <button id="btn-mic" type="button"
+          class="btn-magic py-4 px-5 rounded-3xl bg-gradient-to-b from-emerald-500 to-emerald-700 border-2 border-emerald-200/60 text-white font-display text-lg sm:text-xl font-bold flex items-center justify-center gap-3">
+          <span id="mic-icon" class="text-2xl">🎙️</span>
+          <span id="btn-mic-label">Hablar con micrófono</span>
+        </button>
+      </div>
+
+      <!-- Entrada de texto alternativa (siempre disponible y automática si no hay micrófono) -->
+      <form id="text-chat-form" class="flex items-stretch gap-2 mt-1">
+        <label for="child-text-input" class="sr-only">Escribe tu mensaje para Papá Noel</label>
+        <input id="child-text-input" type="text" maxlength="220" autocomplete="off"
+          placeholder="O escribe aquí tu mensaje para Papá Noel..."
+          class="flex-1 px-4 py-3.5 rounded-2xl bg-slate-900/90 border-2 border-sky-300/35 focus:border-amber-400 focus:outline-none text-white placeholder-slate-400 text-base sm:text-lg" />
+        <button type="submit"
+          class="btn-magic px-5 sm:px-6 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-500 text-slate-950 font-display font-bold text-base sm:text-lg flex items-center justify-center gap-1.5">
+          <span>Enviar</span>
+          <span>✨</span>
+        </button>
+      </form>
+
+      <!-- Aviso de compatibilidad de micrófono (solo se muestra si el navegador no soporta Web Speech API) -->
+      <div id="mic-fallback-notice" class="hidden px-4 py-2.5 rounded-2xl bg-amber-950/80 border border-amber-400/40 text-amber-200 text-xs sm:text-sm text-center">
+        ℹ️ Tu navegador no permite el micrófono automático o está bloqueado, ¡pero puedes escribirle a Papá Noel aquí arriba y él te responderá con su voz!
+      </div>
+
+      <!-- Botones secundarios de sesión -->
+      <div class="grid grid-cols-2 gap-3 mt-1">
+        <button id="btn-new-chat" type="button"
+          class="btn-magic py-3 px-4 rounded-2xl bg-slate-800/90 hover:bg-slate-700 border border-sky-300/30 text-sky-100 font-bold text-sm sm:text-base flex items-center justify-center gap-2">
+          <span>🔄</span>
+          <span>Nueva conversación</span>
+        </button>
+
+        <button id="btn-end-chat" type="button"
+          class="btn-magic py-3 px-4 rounded-2xl bg-slate-800/90 hover:bg-rose-950 border border-rose-400/35 text-rose-200 font-bold text-sm sm:text-base flex items-center justify-center gap-2">
+          <span>👋</span>
+          <span>Terminar charla</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- HISTORIAL DE CONVERSACIÓN DE LA SESIÓN -->
+    <section aria-label="Historial de conversación" class="w-full max-w-2xl mt-5">
+      <div class="bg-slate-900/80 border border-slate-700/80 rounded-3xl p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-display text-base sm:text-lg font-bold text-amber-200 flex items-center gap-2">
+            <span>📜</span>
+            <span>Nuestra charla de hoy</span>
+          </h2>
+          <span id="msg-counter" class="text-xs text-slate-400 font-semibold">0 mensajes</span>
+        </div>
+
+        <div id="chat-history" class="chat-scroll max-h-60 overflow-y-auto space-y-2.5 pr-1">
+          <p class="text-sm text-slate-400 text-center py-4">
+            Aquí aparecerán los mensajes entre tú y Papá Noel 🎅✨
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PIE DE PÁGINA INFORMATIVO Y SEGURO -->
+    <footer class="mt-6 text-center text-xs text-slate-300/75 max-w-xl px-4 space-y-1">
+      <p>🛡️ Aplicación segura para niños: No grabamos voz, no usamos biometría y no pedimos datos privados.</p>
+      <p>100% gratuita mediante tecnologías web abiertas (Web Speech API y motor conversacional local).</p>
+    </footer>
+  </main>
+
+  <!-- MODAL 1: CONSENTIMIENTO DE ADULTO RESPONSABLE (SEGURIDAD INFANTIL) -->
+  <div id="consent-modal" role="dialog" aria-modal="true" aria-labelledby="consent-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+    <div class="bg-slate-900 border-2 border-amber-400/60 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <span class="text-4xl">🛡️</span>
+        <div>
+          <h2 id="consent-title" class="font-display text-xl sm:text-2xl font-bold text-amber-300">
+            Aviso para Mamá, Papá o Adulto Responsable
+          </h2>
+          <p class="text-xs text-sky-200">Privacidad y seguridad infantil garantizadas</p>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 text-sm text-slate-200 leading-relaxed bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+        <p>Antes de activar el micrófono para que el niño hable con Papá Noel, ten en cuenta:</p>
+        <ul class="list-disc pl-5 space-y-1.5 text-slate-300">
+          <li><strong>Sin grabaciones ni biometría:</strong> El audio del micrófono se procesa únicamente en tiempo real para convertir voz a texto. Nunca se graba ni almacena.</li>
+          <li><strong>Memoria local mínima:</strong> Solo guardamos el <em>nombre de pila</em> del niño en este dispositivo (LocalStorage) para saludarlo. Puedes borrarlo cuando quieras en el botón <strong>"🔒 Adultos"</strong>.</li>
+          <li><strong>Sin datos sensibles:</strong> Papá Noel nunca pedirá dirección, teléfono, colegio, contraseñas ni fotografías.</li>
+          <li><strong>100% Gratuito:</strong> Funciona sin costo con su motor local. Si un adulto configura opcionalmente una clave gratuita de Google Gemini, el texto se envía solo a Gemini API bajo su nivel gratuito.</li>
+        </ul>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 pt-1">
+        <button id="btn-accept-consent" type="button"
+          class="btn-magic flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-b from-emerald-500 to-emerald-700 text-white font-display font-bold text-base sm:text-lg">
+          ✅ Autorizo como Adulto y Continuar
+        </button>
+        <button id="btn-text-only-consent" type="button"
+          class="py-3.5 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">
+          Usar solo teclado
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PANEL DE CONTROL PARA ADULTOS (PROTEGIDO POR RETO MATEMÁTICO) -->
+  <div id="parent-modal" role="dialog" aria-modal="true" aria-labelledby="parent-modal-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm overflow-y-auto">
+    <div class="bg-slate-900 border-2 border-sky-400/50 rounded-3xl max-w-lg w-full p-6 shadow-2xl my-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="parent-modal-title" class="font-display text-xl sm:text-2xl font-bold text-sky-300 flex items-center gap-2">
+          <span>🔒</span>
+          <span>Control para Adultos</span>
+        </h2>
+        <button id="btn-close-parent-modal" type="button"
+          class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <!-- Paso 1: Verificación de adulto -->
+      <div id="parent-gate-step" class="space-y-4">
+        <p class="text-sm text-slate-300">
+          Para proteger los ajustes y los datos del niño, resuelve esta sencilla suma:
+        </p>
+        <div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-center">
+          <span id="math-challenge-question" class="font-display text-2xl font-bold text-amber-300">14 + 9 = ?</span>
+        </div>
+        <form id="parent-gate-form" class="flex gap-2">
+          <input id="math-challenge-input" type="number" required placeholder="Respuesta"
+            class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-lg focus:border-sky-400 focus:outline-none" />
+          <button type="submit"
+            class="px-5 py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold">
+            Entrar
+          </button>
+        </form>
+        <p id="math-error-msg" class="hidden text-xs text-rose-400 font-bold">
+          Respuesta incorrecta. Inténtalo de nuevo.
+        </p>
+      </div>
+
+      <!-- Paso 2: Configuración parental desbloqueada -->
+      <div id="parent-settings-step" class="hidden space-y-5 text-sm">
+        <!-- Cambiar nombre del niño -->
+        <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2">
+          <label for="parent-child-name" class="block font-bold text-amber-200">
+            👶 Nombre del niño guardado localmente:
+          </label>
+          <div class="flex gap-2">
+            <input id="parent-child-name" type="text" maxlength="30" placeholder="Ej. Samuel, Sofía..."
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white focus:border-amber-400 focus:outline-none" />
+            <button id="btn-save-child-name" type="button"
+              class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold">
+              Guardar
+            </button>
+          </div>
+        </div>
+
+        <!-- Configuración opcional de Gemini API Gratuita -->
+        <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="parent-gemini-key" class="font-bold text-sky-300">
+              ✨ IA Avanzada Opcional (Google Gemini API)
+            </label>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 border border-sky-500/30">Opcional</span>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            La app funciona <strong>100% gratis sin clave</strong> usando su motor inteligente local. Si deseas respuestas generativas con <code>gemini-2.5-flash</code>, puedes pegar tu clave gratuita de Google AI Studio. Se guarda <strong>solo en este navegador</strong>. Sujeto a límites de cuota gratuita de Google (RPM/RPD); si se agota, vuelve automáticamente al modo local.
+          </p>
+          <div class="flex gap-2">
+            <input id="parent-gemini-key" type="password" placeholder="AIzaSy... (dejar vacío para modo local)"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white focus:border-sky-400 focus:outline-none" />
+            <button id="btn-save-gemini-key" type="button"
+              class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold">
+              Aplicar
+            </button>
+          </div>
+        </div>
+
+        <!-- Zona de borrado total de datos -->
+        <div class="p-4 rounded-2xl bg-rose-950/30 border border-rose-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-rose-200">🗑️ Borrar todos los datos locales</p>
+            <p class="text-xs text-rose-300/80">Elimina el nombre, el historial, el consentimiento y cualquier clave guardada.</p>
+          </div>
+          <button id="btn-wipe-all-data" type="button"
+            class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold whitespace-nowrap">
+            Borrar todo
+          </button>
+        </div>
+
+        <div id="parent-feedback-banner" class="hidden p-3 rounded-xl bg-emerald-950 border border-emerald-400/50 text-emerald-200 text-xs font-bold text-center"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LÓGICA MODULAR DE LA APLICACIÓN -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+       * MÓDULO 1: ALMACENAMIENTO LOCAL SEGURO (LocalStorage)
+       * ===================================================================== */
+      const StorageModule = {
+        KEYS: {
+          CHILD_NAME: 'papa_noel_child_name_v1',
+          ADULT_CONSENT: 'papa_noel_adult_consent_v1',
+          GEMINI_KEY: 'papa_noel_gemini_api_key_v1',
+          SFX_ENABLED: 'papa_noel_sfx_enabled_v1'
+        },
+
+        getChildName() {
+          return (localStorage.getItem(this.KEYS.CHILD_NAME) || '').trim();
+        },
+        setChildName(name) {
+          const clean = (name || '').trim();
+          if (clean) localStorage.setItem(this.KEYS.CHILD_NAME, clean);
+          else localStorage.removeItem(this.KEYS.CHILD_NAME);
+        },
+        hasConsent() {
+          return localStorage.getItem(this.KEYS.ADULT_CONSENT) === 'true';
+        },
+        setConsent(val) {
+          localStorage.setItem(this.KEYS.ADULT_CONSENT, val ? 'true' : 'false');
+        },
+        getGeminiKey() {
+          return (localStorage.getItem(this.KEYS.GEMINI_KEY) || '').trim();
+        },
+        setGeminiKey(key) {
+          const clean = (key || '').trim();
+          if (clean) localStorage.setItem(this.KEYS.GEMINI_KEY, clean);
+          else localStorage.removeItem(this.KEYS.GEMINI_KEY);
+        },
+        isSfxEnabled() {
+          const val = localStorage.getItem(this.KEYS.SFX_ENABLED);
+          return val === null ? true : val === 'true';
+        },
+        setSfxEnabled(val) {
+          localStorage.setItem(this.KEYS.SFX_ENABLED, val ? 'true' : 'false');
+        },
+        clearAll() {
+          Object.values(this.KEYS).forEach((k) => localStorage.removeItem(k));
+        }
+      };
+
+      /* =====================================================================
+       * MÓDULO 2: EFECTOS DE SONIDO NAVIDEÑOS SINTETIZADOS (Web Audio API)
+       * Sin archivos externos que puedan fallar; 100% gratuito y offline.
+       * ===================================================================== */
+      const SoundEffects = {
+        ctx: null,
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+
+        playMagicChime() {
+          if (!StorageModule.isSfxEnabled()) return;
+          try {
+            this.ensureContext();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            // Notas de campanitas navideñas (Do6, Mi6, Sol6, Do7)
+            const notes = [1046.5, 1318.5, 1567.98, 2093.0];
+            notes.forEach((freq, idx) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+              gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+              gain.gain.exponentialRampToValueAtTime(0.09, now + idx * 0.08 + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.55);
+
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now + idx * 0.08);
+              osc.stop(now + idx * 0.08 + 0.6);
+            });
+          } catch (_) {}
+        },
+
+        playListenBeep() {
+          if (!StorageModule.isSfxEnabled()) return;
+          try {
+            this.ensureContext();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(660, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.18);
+          } catch (_) {}
+        }
+      };
+
+      /* =====================================================================
+       * MÓDULO 3: CONTROL VISUAL DEL AVATAR DE PAPÁ NOEL Y NIEVE
+       * ===================================================================== */
+      const AvatarController = {
+        container: document.getElementById('santa-container'),
+        statusText: document.getElementById('status-text'),
+        statusDot: document.getElementById('status-dot'),
+        mouthOpen: document.getElementById('santa-mouth-open'),
+        mouthSmile: document.getElementById('santa-mouth-smile'),
+        tongue: document.getElementById('santa-tongue'),
+        browLeft: document.getElementById('brow-left'),
+        browRight: document.getElementById('brow-right'),
+        talkInterval: null,
+        currentState: 'sonriendo',
+
+        setState(state) {
+          this.currentState = state;
+          this.container.classList.remove('state-sonriendo', 'state-escuchando', 'state-pensando', 'state-hablando');
+          this.container.classList.add(`state-${state}`);
+
+          if (state !== 'hablando') {
+            this.stopMouthAnimation();
+          }
+
+          switch (state) {
+            case 'escuchando':
+              this.statusText.textContent = 'Papá Noel te está escuchando con mucha atención...';
+              this.statusDot.className = 'w-3 h-3 rounded-full bg-emerald-400 animate-ping';
+              this.browLeft.setAttribute('d', 'M106 109 Q122 100 136 111');
+              this.browRight.setAttribute('d', 'M164 111 Q178 100 194 109');
+              break;
+            case 'pensando':
+              this.statusText.textContent = 'Papá Noel está pensando en su taller mágico...';
+              this.statusDot.className = 'w-3 h-3 rounded-full bg-sky-400 animate-bounce';
+              this.browLeft.setAttribute('d', 'M106 107 Q122 101 136 112');
+              this.browRight.setAttribute('d', 'M164 115 Q178 108 194 116');
+              break;
+            case 'hablando':
+              this.statusText.textContent = '¡Jo, jo, jo! Papá Noel te está hablando...';
+              this.statusDot.className = 'w-3 h-3 rounded-full bg-amber-400 animate-pulse';
+              this.browLeft.setAttribute('d', 'M106 110 Q122 102 136 112');
+              this.browRight.setAttribute('d', 'M164 112 Q178 102 194 110');
+              this.startMouthAnimation();
+              break;
+            default:
+              this.statusText.textContent = 'Papá Noel está sonriendo y listo para escucharte';
+              this.statusDot.className = 'w-3 h-3 rounded-full bg-amber-400';
+              this.browLeft.setAttribute('d', 'M106 113 Q122 105 136 114');
+              this.browRight.setAttribute('d', 'M164 114 Q178 105 194 113');
+              break;
+          }
+        },
+
+        startMouthAnimation() {
+          this.stopMouthAnimation();
+          this.mouthSmile.setAttribute('opacity', '0');
+          this.mouthOpen.setAttribute('opacity', '1');
+
+          this.talkInterval = setInterval(() => {
+            const ry = 4 + Math.floor(Math.random() * 9); // 4 a 12
+            const rx = 10 + Math.floor(Math.random() * 5);
+            this.mouthOpen.setAttribute('ry', String(ry));
+            this.mouthOpen.setAttribute('rx', String(rx));
+            this.tongue.setAttribute('opacity', ry > 8 ? '0.9' : '0');
+          }, 130);
+        },
+
+        pulseSyllable() {
+          if (this.currentState !== 'hablando') return;
+          this.mouthOpen.setAttribute('ry', '12');
+          this.tongue.setAttribute('opacity', '0.95');
+        },
+
+        stopMouthAnimation() {
+          if (this.talkInterval) {
+            clearInterval(this.talkInterval);
+            this.talkInterval = null;
+          }
+          this.mouthOpen.setAttribute('opacity', '0');
+          this.tongue.setAttribute('opacity', '0');
+          this.mouthSmile.setAttribute('opacity', '1');
+        }
+      };
+
+      /* =====================================================================
+       * MÓDULO 4: EXTRACCIÓN INTELIGENTE DE NOMBRE Y SEGURIDAD INFANTIL
+       * ===================================================================== */
+      const SafetyAndIdentity = {
+        // Detecta señales de peligro o angustia seria para activar protocolo de cuidado
+        dangerPatterns: [
+          /\b(me pegan|me golpean|me lastiman|me hacen daño|abuso|tocamientos|tocarme)\b/i,
+          /\b(quiero morir|matarme|suicid|hacerme daño|cortarme)\b/i,
+          /\b(tengo mucho miedo en casa|me amenazan|secuestr|arma|pistola|cuchillo)\b/i,
+          /\b(estoy perdido|me perdí en la calle|no encuentro a mis papás)\b/i
+        ],
+
+        // Detecta si el niño intenta compartir datos privados sensibles (dirección, teléfono, colegio)
+        privateDataPatterns: [
+          /\b(mi dirección es|vivo en la calle|carrera \d+|calle \d+|avenida \d+)\b/i,
+          /\b(mi teléfono es|mi número es|celular es|\d{7,10})\b/i,
+          /\b(mi contraseña|clave del banco|tarjeta de crédito)\b/i
+        ],
+
+        checkSafety(text) {
+          if (this.dangerPatterns.some((rx) => rx.test(text))) {
+            return 'DANGER';
+          }
+          if (this.privateDataPatterns.some((rx) => rx.test(text))) {
+            return 'PRIVATE_DATA';
+          }
+          return 'SAFE';
+        },
+
+        // Extrae el nombre de frases naturales como "me llamo Samuel", "soy Ana Sofía", "mi nombre es Mateo"
+        extractName(rawText) {
+          if (!rawText) return '';
+          let cleaned = rawText
+            .replace(/[¡!¿?.,;:"()]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+          const patterns = [
+            /(?:hola\s+pap[áa]\s+noel\s+)?(?:yo\s+)?me\s+llamo\s+([a-záéíóúüñ]+(?:\s+[a-záéíóúüñ]+)?)/i,
+            /(?:hola\s+pap[áa]\s+noel\s+)?mi\s+nombre\s+es\s+([a-záéíóúüñ]+(?:\s+[a-záéíóúüñ]+)?)/i,
+            /(?:hola\s+pap[áa]\s+noel\s+)?(?:yo\s+)?soy\s+([a-záéíóúüñ]+(?:\s+[a-záéíóúüñ]+)?)/i,
+            /(?:me\s+dicen)\s+([a-záéíóúüñ]+)/i
+          ];
+
+          let candidate = '';
+          for (const rx of patterns) {
+            const match = cleaned.match(rx);
+            if (match && match[1]) {
+              candidate = match[1].trim();
+              break;
+            }
+          }
+
+          if (!candidate) {
+            // Si dijo 1 o 2 palabras directas (ej. "Samuel" o "María José")
+            const words = cleaned.split(' ').filter((w) => w.length >= 2);
+            const stopWords = new Set(['hola', 'papá', 'noel', 'santa', 'claus', 'si', 'sí', 'no', 'gracias', 'buenos', 'días', 'tardes', 'noches']);
+            const filtered = words.filter((w) => !stopWords.has(w.toLowerCase()));
+            if (filtered.length >= 1 && filtered.length <= 2) {
+              candidate = filtered.join(' ');
+            }
+          }
+
+          if (!candidate) return '';
+
+          // Limpiar palabras sobrantes al final como "y tengo 7 años"
+          candidate = candidate.split(/\b(?:y|tengo|años|de|del)\b/i)[0].trim();
+
+          // Capitalizar cada palabra del nombre
+          return candidate
+            .split(' ')
+            .slice(0, 2)
+            .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
+            .join(' ');
+        }
+      };
+
+      /* =====================================================================
+       * MÓDULO 5: SÍNTESIS DE VOZ DE PAPÁ NOEL (SpeechSynthesis API)
+       * Prioriza voz masculina cálida en español colombiano / latinoamericano.
+       * ===================================================================== */
+      const SantaVoice = {
+        synth: window.speechSynthesis || null,
+        selectedVoice: null,
+        lastSpokenText: '',
+
+        init() {
+          if (!this.synth) return;
+          const loadVoices = () => {
+            const voices = this.synth.getVoices();
+            if (!voices.length) return;
+
+            const spanishVoices = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('es'));
+            const maleHints = ['male', 'hombre', 'jorge', 'juan', 'carlos', 'diego', 'pablo', 'raul', 'raúl', 'miguel', 'alvaro', 'álvaro', 'tomas', 'tomás', 'andres', 'andrés', 'alonso', 'enrique', 'gonzalo'];
+
+            const isMale = (v) => maleHints.some((h) => v.name.toLowerCase().includes(h));
+
+            // Jerarquía de selección: es-CO masculina -> es-419/MX/AR masculina -> es-ES masculina -> es-CO cualquiera -> cualquier español
+            this.selectedVoice =
+              spanishVoices.find((v) => v.lang.toLowerCase() === 'es-co' && isMale(v)) ||
+              spanishVoices.find((v) => /es-(419|mx|ar|cl|pe|ve|us)/i.test(v.lang) && isMale(v)) ||
+              spanishVoices.find((v) => isMale(v)) ||
+              spanishVoices.find((v) => v.lang.toLowerCase() === 'es-co') ||
+              spanishVoices.find((v) => /es-(419|mx|ar)/i.test(v.lang)) ||
+              spanishVoices[0] ||
+              null;
+          };
+
+          loadVoices();
+          if (typeof this.synth.onvoiceschanged !== 'undefined') {
+            this.synth.onvoiceschanged = loadVoices;
+          }
+        },
+
+        stop() {
+          if (this.synth) {
+            try { this.synth.cancel(); } catch (_) {}
+          }
+        },
+
+        speak(text, onFinishedCallback) {
+          this.lastSpokenText = text;
+          const speechBox = document.getElementById('santa-speech-text');
+          speechBox.textContent = `«${text}»`;
+
+          if (!this.synth) {
+            AvatarController.setState('hablando');
+            const simulatedTime = Math.min(4500, Math.max(1800, text.length * 45));
+            setTimeout(() => {
+              AvatarController.setState('sonriendo');
+              if (onFinishedCallback) onFinishedCallback();
+            }, simulatedTime);
+            return;
+          }
+
+          this.stop();
+
+          // Limpiar emojis para que el sintetizador los lea de forma natural sin decir "cara sonriente"
+          const cleanForSpeech = text
+            .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+
+          const utterance = new SpeechSynthesisUtterance(cleanForSpeech);
+          if (this.selectedVoice) {
+            utterance.voice = this.selectedVoice;
+            utterance.lang = this.selectedVoice.lang;
+          } else {
+            utterance.lang = 'es-CO';
+          }
+
+          // Tono cálido, amable, grave y paternal
+          utterance.pitch = 0.84;
+          utterance.rate = 0.94;
+          utterance.volume = 1.0;
+
+          let finished = false;
+          const complete = () => {
+            if (finished) return;
+            finished = true;
+            AvatarController.setState('sonriendo');
+            if (onFinishedCallback) onFinishedCallback();
+          };
+
+          utterance.onstart = () => {
+            AvatarController.setState('hablando');
+          };
+
+          utterance.onboundary = () => {
+            AvatarController.pulseSyllable();
+          };
+
+          utterance.onend = complete;
+          utterance.onerror = complete;
+
+          // Seguro anti-bloqueo por si algún navegador móvil no dispara onend
+          const fallbackDuration = Math.min(16000, Math.max(2500, cleanForSpeech.length * 75));
+          setTimeout(complete, fallbackDuration);
+
+          try {
+            this.synth.speak(utterance);
+          } catch (_) {
+            complete();
+          }
+        }
+      };
+
+      /* =====================================================================
+       * MÓDULO 6: MOTOR CONVERSACIONAL DUAL (LOCAL GRATUITO + GEMINI OPCIONAL)
+       * ===================================================================== */
+      const ConversationEngine = {
+        history: [], // { role: 'user' | 'santa', text: string }
+        usedReplies: new Set(),
+        mentionedTopics: new Set(),
+
+        resetSession() {
+          this.history = [];
+          this.usedReplies.clear();
+          this.mentionedTopics.clear();
+        },
+
+        pickUnique(options, childName) {
+          const available = options.filter((opt) => !this.usedReplies.has(opt));
+          const pool = available.length > 0 ? available : options;
+          const chosen = pool[Math.floor(Math.random() * pool.length)];
+          this.usedReplies.add(chosen);
+          return chosen.replace(/\{NOMBRE\}/g, childName || 'pequeño');
+        },
+
+        async generateReply(userText, childName) {
+          // 1. Verificar seguridad infantil primero
+          const safetyStatus = SafetyAndIdentity.checkSafety(userText);
+          if (safetyStatus === 'DANGER') {
+            return `${childName}, lo que me cuentas es muy importante y quiero que estés siempre seguro y cuidado. Por favor, ve ahora mismo a hablar con tu mamá, tu papá o un adulto de tu entera confianza para contarles cómo te sientes. Ellos te quieren mucho y te van a ayudar.`;
+          }
+          if (safetyStatus === 'PRIVATE_DATA') {
+            return `¡Jo, jo, jo! Gracias por confiar en mí, ${childName}, pero recuerda que en el Polo Norte cuidamos mucho tu seguridad: nunca compartas tu dirección, teléfono ni contraseñas en internet. ¡Mejor cuéntame qué juego o cuento navideño te gusta más!`;
+          }
+
+          // 2. Si el adulto configuró una API Key gratuita de Gemini, intentar usar Gemini 2.5 Flash
+          const geminiKey = StorageModule.getGeminiKey();
+          if (geminiKey) {
+            try {
+              const aiReply = await this.callGeminiFreeTier(geminiKey, userText, childName);
+              if (aiReply) return aiReply;
+            } catch (err) {
+              console.warn('Fallback transparente al motor local gratuito de Papá Noel:', err.message);
+            }
+          }
+
+          // 3. Motor Conversacional Inteligente Local (100% gratuito, offline y sin límites)
+          return this.generateLocalSmartReply(userText, childName);
+        },
+
+        async callGeminiFreeTier(apiKey, userText, childName) {
+          const systemInstruction = `Eres el verdadero Papá Noel hablando desde tu taller mágico en el Polo Norte con un niño llamado "${childName}".
+REGLAS ESTRICTAS DE SEGURIDAD Y PERSONALIDAD:
+- Habla siempre en español cálido, cariñoso, alegre, paciente y mágico (usa ocasionalmente "¡Jo, jo, jo!").
+- Llama al niño por su nombre (${childName}) con ternura.
+- Mantén respuestas breves y naturales para ser escuchadas en voz alta (máximo 2 o 3 oraciones cortas) y termina casi siempre con una pregunta amigable para continuar la charla.
+- Nunca regañes, asustes, amenaces ni hagas sentir culpable al niño.
+- NUNCA pidas dirección, teléfono, nombre del colegio, contraseñas, fotos ni datos personales.
+- NUNCA pidas al niño que guarde secretos a sus padres.
+- Si el niño menciona peligro o tristeza grave, dile con cariño que hable de inmediato con mamá, papá o un adulto de confianza.`;
+
+          const recentHistory = this.history.slice(-6).map((item) => ({
+            role: item.role === 'user' ? 'user' : 'model',
+            parts: [{ text: item.text }]
+          }));
+
+          recentHistory.push({
+            role: 'user',
+            parts: [{ text: userText }]
+          });
+
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents: recentHistory,
+              generationConfig: {
+                temperature: 0.85,
+                maxOutputTokens: 180
+              }
+            })
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const data = await response.json();
+          const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!candidateText) return null;
+
+          return candidateText.replace(/\*/g, '').trim();
+        },
+
+        generateLocalSmartReply(userText, childName) {
+          const msg = userText.toLowerCase();
+
+          // Emociones: Tristeza o preocupación
+          if (/\b(triste|llorando|mal|enojado|bravo|solo|asustado|miedo|aburrido)\b/.test(msg)) {
+            this.mentionedTopics.add('emociones');
+            return this.pickUnique([
+              `¡Oh, {NOMBRE}! Ven aquí que te mando un abrazo gigante desde el Polo Norte. Cuando uno se siente así, hablar con mamá, papá o alguien que nos quiere ayuda muchísimo. ¿Quieres contarme qué pasó o prefieres que te cuente un chiste navideño para animarte?`,
+              `Te escucho con todo mi corazón, {NOMBRE}. Incluso los renos a veces tienen días nublados, pero siempre vuelve a salir el sol. Recuerda hablar con un adulto de confianza si algo te preocupa. ¿Qué cosa bonita te gustaría hacer hoy para sentirte mejor?`
+            ], childName);
+          }
+
+          // Alegría y logros
+          if (/\b(feliz|contento|alegre|bien|genial|gané|aprendí|logré|pude)\b/.test(msg)) {
+            this.mentionedTopics.add('logros');
+            return this.pickUnique([
+              `¡Jo, jo, jo! ¡Qué noticia tan maravillosa, {NOMBRE}! Mis duendes acaban de aplaudir de alegría al escucharte. Me encanta saber que estás tan contento. ¿Qué fue lo más divertido que hiciste hoy?`,
+              `¡Bravo, {NOMBRE}! Estoy súper orgulloso de ti y de todo tu esfuerzo. En mi libro mágico acabo de poner una estrella dorada junto a tu nombre. ¿Con quién compartiste esa alegría?`
+            ], childName);
+          }
+
+          // Regalos y juguetes
+          if (/\b(regalo|juguete|quiero|pedir|bicicleta|muñec|carro|pelota|lego|patineta|consola|videojuego|libro|peluche)\b/.test(msg)) {
+            this.mentionedTopics.add('regalos');
+            return this.pickUnique([
+              `¡Jo, jo, jo! ¡Qué buena idea, {NOMBRE}! Ya mismo se lo voy a anotar en mi libreta mágica para que los duendes artesanos lo tengan muy en cuenta. Y dime, {NOMBRE}, ¿qué es lo que más te gusta de jugar con ese juguete?`,
+              `¡Me encanta escuchar tus ilusiones, {NOMBRE}! En el taller estamos trabajando con mucho cariño y polvo de estrellas. Además de los regalos, ¿qué tradición navideña te gusta compartir en familia?`,
+              `¡Anotado con tinta dorada, {NOMBRE}! Los duendes dicen que tienes una imaginación increíble. Si pudieras inventar un juguete mágico nuevo, ¿qué poderes tendría?`
+            ], childName);
+          }
+
+          // Familia y amigos
+          if (/\b(mamá|papá|hermano|hermana|abuel|tío|tía|primo|prima|familia|amigo|amiga)\b/.test(msg)) {
+            this.mentionedTopics.add('familia');
+            return this.pickUnique([
+              `¡Qué hermoso lo que me cuentas de las personas que quieres, {NOMBRE}! El cariño de la familia y los amigos es el regalo más valioso de toda la Navidad. ¿A qué te gusta jugar cuando están juntos?`,
+              `¡Jo, jo, jo! Aquí en el Polo Norte la Señora Claus y yo siempre decimos que compartir risas con los seres queridos ilumina más que el árbol de Navidad. ¿Cuál es tu momento favorito con ellos, {NOMBRE}?`
+            ], childName);
+          }
+
+          // Animales y mascotas
+          if (/\b(perro|gato|mascota|animal|reno|rudolf|rodolfo|conejo|pájaro|caballo|tortuga|pez|dinosaurio)\b/.test(msg)) {
+            this.mentionedTopics.add('animales');
+            return this.pickUnique([
+              `¡Jo, jo, jo! ¡A mí me fascinan los animales, {NOMBRE}! Rodolfo el reno acaba de mover su nariz roja al escucharte. Cuéntame, ¿cómo es tu animal favorito o qué travesuras hace?`,
+              `¡Qué ternura, {NOMBRE}! Los animalitos son compañeros maravillosos y llenan la casa de alegría. Si pudieras volar en trineo con uno de mis renos, ¿a dónde te gustaría viajar?`
+            ], childName);
+          }
+
+          // Escuela y aprendizaje
+          if (/\b(escuela|colegio|tarea|estudiar|leer|matemáticas|dibujar|pintar|música|clase|profe)\b/.test(msg)) {
+            this.mentionedTopics.add('escuela');
+            return this.pickUnique([
+              `¡Qué maravilla que te guste aprender cosas nuevas, {NOMBRE}! Aprender es como abrir un regalo cada día para nuestra mente. ¿Cuál es tu actividad o materia favorita cuando estás aprendiendo?`,
+              `¡Jo, jo, jo! Los duendes del taller también estudian todos los días para construir juguetes mejores. Estoy seguro de que eres muy creativo, {NOMBRE}. ¿Te gusta más dibujar, leer cuentos o hacer deportes?`
+            ], childName);
+          }
+
+          // Dibujos animados, cuentos y chistes
+          if (/\b(chiste|broma|cuento|historia|dibujo|película|superhéroe|princesa|magia|duende)\b/.test(msg)) {
+            this.mentionedTopics.add('cuentos');
+            return this.pickUnique([
+              `¡Jo, jo, jo! Ahí va un chiste navideño para ti, {NOMBRE}: ¿Qué le dice un árbol de Navidad a otro? ¡Qué pasa, tronco, ya te pusiste todas las luces! ¡Jo, jo, jo! ¿Te sabes tú algún chiste o cuento favorito?`,
+              `Te cuento un secreto del taller, {NOMBRE}: anoche un duende intentó envolver una pelota que rebotaba tanto que terminó saltando por toda la nieve hasta el trineo. ¿Cuál es tu personaje o dibujo animado favorito?`
+            ], childName);
+          }
+
+          // Preguntas directas a Papá Noel
+          if (/\b(cómo estás|qué haces|dónde vives|cuántos años|rodolfo|señora claus|trineo|galletas|leche)\b/.test(msg)) {
+            return this.pickUnique([
+              `¡Jo, jo, jo! Estoy muy feliz y lleno de energía aquí en el Polo Norte, {NOMBRE}, tomando un chocolate caliente mientras la Señora Claus hornea galletas de jengibre. Y tú, ¿qué es lo que más te gusta comer en Navidad?`,
+              `¡Aquí estoy en mi taller rodeado de luces y villancicos, {NOMBRE}! Mis renos están descansando para estar listos en Nochebuena. ¿Qué canción o comida navideña te gusta más a ti?`
+            ], childName);
+          }
+
+          // Respuesta empática general con continuidad
+          return this.pickUnique([
+            `¡Jo, jo, jo! Qué interesante lo que me cuentas, {NOMBRE}. Me encanta conversar contigo y escuchar tus ideas. Dime, ¿qué es lo que más ilusión te hace de esta Navidad?`,
+            `¡Qué maravilla escucharte, {NOMBRE}! Aquí en el Polo Norte nos encanta conocer tus sueños y aventuras. Cuéntame, ¿cuál es tu actividad o juego favorito en tus ratos libres?`,
+            `¡Jo, jo, jo! Tienes toda la razón, {NOMBRE}, eres un niño muy especial. Si pudieras pedir un deseo bonito para tu familia o tus amigos esta Navidad, ¿cuál sería?`,
+            `¡Me haces muy feliz con tu visita, {NOMBRE}! Mis duendes estaban escuchando atentos nuestra charla. ¿Te gustaría que hablemos de tus juguetes favoritos, de animales o de cuentos navideños?`
+          ], childName);
+        }
+      };
+
+      /* =====================================================================
+       * MÓDULO 7: RECONOCIMIENTO DE VOZ (Web Speech API)
+       * ===================================================================== */
+      const VoiceListener = {
+        recognition: null,
+        isSupported: false,
+        isListening: false,
+        finalTranscript: '',
+
+        init(onResultCallback, onEndCallback, onErrorCallback) {
+          const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SpeechRecognition) {
+            this.isSupported = false;
+            return;
+          }
+
+          this.isSupported = true;
+          this.recognition = new SpeechRecognition();
+          this.recognition.lang = 'es-CO'; // Español latinoamericano (Colombia) con respaldo automático del navegador
+          this.recognition.continuous = false; // Detecta automáticamente cuando el niño deja de hablar
+          this.recognition.interimResults = true;
+          this.recognition.maxAlternatives = 1;
+
+          this.recognition.onstart = () => {
+            this.isListening = true;
+            this.finalTranscript = '';
+            AvatarController.setState('escuchando');
+            SoundEffects.playListenBeep();
+            AppController.updateMicButtonUI(true);
+            const liveBox = document.getElementById('live-transcript-box');
+            const liveText = document.getElementById('live-transcript-text');
+            liveBox.classList.remove('hidden');
+            liveText.textContent = 'Escuchando tu voz...';
+          };
+
+          this.recognition.onresult = (event) => {
+            let interim = '';
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const transcript = event.results[i][0].transcript;
+              if (event.results[i].isFinal) {
+                this.finalTranscript += transcript;
+              } else {
+                interim += transcript;
+              }
+            }
+            const liveText = document.getElementById('live-transcript-text');
+            liveText.textContent = (this.finalTranscript || interim || 'Escuchando...').trim();
+          };
+
+          this.recognition.onend = () => {
+            this.isListening = false;
+            AppController.updateMicButtonUI(false);
+            const liveBox = document.getElementById('live-transcript-box');
+            liveBox.classList.add('hidden');
+
+            const captured = this.finalTranscript.trim();
+            if (captured) {
+              onResultCallback(captured);
+            } else {
+              AvatarController.setState('sonriendo');
+              if (onEndCallback) onEndCallback();
+            }
+          };
+
+          this.recognition.onerror = (event) => {
+            this.isListening = false;
+            AppController.updateMicButtonUI(false);
+            document.getElementById('live-transcript-box').classList.add('hidden');
+            AvatarController.setState('sonriendo');
+            if (onErrorCallback) onErrorCallback(event.error);
+          };
+        },
+
+        start() {
+          if (!this.isSupported || !this.recognition) return false;
+          if (this.isListening) return true;
+          try {
+            SantaVoice.stop();
+            this.recognition.start();
+            return true;
+          } catch (_) {
+            return false;
+          }
+        },
+
+        stop() {
+          if (this.isSupported && this.recognition && this.isListening) {
+            try { this.recognition.stop(); } catch (_) {}
+          }
+        }
+      };
+
+      /* =====================================================================
+       * MÓDULO 8: CONTROLADOR PRINCIPAL DE LA APLICACIÓN Y UI
+       * ===================================================================== */
+      const AppController = {
+        waitingForName: false,
+        sessionActive: false,
+        pendingActionAfterConsent: null,
+        mathAnswer: 23,
+
+        init() {
+          this.renderChristmasLights();
+          this.initSnowCanvas();
+          SantaVoice.init();
+
+          VoiceListener.init(
+            (spokenText) => this.handleChildInput(spokenText),
+            () => {},
+            (errCode) => this.handleSpeechError(errCode)
+          );
+
+          if (!VoiceListener.isSupported) {
+            document.getElementById('mic-fallback-notice').classList.remove('hidden');
+          }
+
+          this.bindEvents();
+          this.refreshUIState();
+        },
+
+        renderChristmasLights() {
+          const bar = document.getElementById('lights-bar');
+          const colors = ['light-red', 'light-gold', 'light-green', 'light-blue'];
+          const count = window.innerWidth < 640 ? 14 : 26;
+          bar.innerHTML = '';
+          for (let i = 0; i < count; i++) {
+            const bulb = document.createElement('span');
+            bulb.className = `light-bulb ${colors[i % colors.length]}`;
+            bar.appendChild(bulb);
+          }
+        },
+
+        initSnowCanvas() {
+          const canvas = document.getElementById('snow-canvas');
+          const ctx = canvas.getContext('2d');
+          let width = (canvas.width = window.innerWidth);
+          let height = (canvas.height = window.innerHeight);
+
+          const flakeCount = Math.min(90, Math.floor(width / 14));
+          const flakes = Array.from({ length: flakeCount }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 1.5 + Math.random() * 3.2,
+            speedY: 0.45 + Math.random() * 1.1,
+            driftX: (Math.random() - 0.5) * 0.5,
+            opacity: 0.35 + Math.random() * 0.55
+          }));
+
+          window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+          });
+
+          const animateSnow = () => {
+            ctx.clearRect(0, 0, width, height);
+            for (const f of flakes) {
+              ctx.beginPath();
+              ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+              ctx.fill();
+
+              f.y += f.speedY;
+              f.x += f.driftX + Math.sin(f.y * 0.01) * 0.25;
+
+              if (f.y > height + 5) {
+                f.y = -5;
+                f.x = Math.random() * width;
+              }
+              if (f.x > width + 5) f.x = -5;
+              if (f.x < -5) f.x = width + 5;
+            }
+            requestAnimationFrame(animateSnow);
+          };
+
+          animateSnow();
+        },
+
+        refreshUIState() {
+          const childName = StorageModule.getChildName();
+          const bannerText = document.getElementById('child-banner-text');
+          const startLabel = document.getElementById('btn-start-label');
+
+          if (childName) {
+            bannerText.textContent = `Hablando con: ${childName} ⭐`;
+            startLabel.textContent = `Saludar a ${childName}`;
+          } else {
+            bannerText.textContent = 'Visitante especial del Polo Norte';
+            startLabel.textContent = 'Comenzar conversación';
+          }
+
+          // Actualizar estado de sonidos
+          const sfxOn = StorageModule.isSfxEnabled();
+          document.getElementById('sfx-icon').textContent = sfxOn ? '🔔' : '🔕';
+          document.getElementById('sfx-label').textContent = sfxOn ? 'Sonidos: Sí' : 'Sonidos: No';
+
+          // Actualizar indicador de modo IA
+          const aiBadge = document.getElementById('ai-mode-badge');
+          if (StorageModule.getGeminiKey()) {
+            aiBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span> Gemini IA + Respaldo Local`;
+            aiBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-sky-950/90 border border-sky-400/40 text-sky-200';
+          } else {
+            aiBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Modo Mágico Local (Gratis)`;
+            aiBadge.className = 'hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-950/80 border border-emerald-400/40 text-emerald-200';
+          }
+        },
+
+        updateMicButtonUI(isListening) {
+          const btnMic = document.getElementById('btn-mic');
+          const micIcon = document.getElementById('mic-icon');
+          const micLabel = document.getElementById('btn-mic-label');
+
+          if (isListening) {
+            btnMic.className = 'btn-magic py-4 px-5 rounded-3xl bg-gradient-to-b from-amber-400 to-amber-600 border-2 border-white text-slate-950 font-display text-lg sm:text-xl font-bold flex items-center justify-center gap-3 animate-pulse';
+            micIcon.textContent = '⏹️';
+            micLabel.textContent = 'Escuchando... (Toca para parar)';
+          } else {
+            btnMic.className = 'btn-magic py-4 px-5 rounded-3xl bg-gradient-to-b from-emerald-500 to-emerald-700 border-2 border-emerald-200/60 text-white font-display text-lg sm:text-xl font-bold flex items-center justify-center gap-3';
+            micIcon.textContent = '🎙️';
+            micLabel.textContent = 'Hablar con micrófono';
+          }
+        },
+
+        appendChatMessage(sender, text) {
+          const container = document.getElementById('chat-history');
+          if (ConversationEngine.history.length === 0) {
+            container.innerHTML = '';
+          }
+
+          ConversationEngine.history.push({ role: sender, text });
+          document.getElementById('msg-counter').textContent =
+            `${ConversationEngine.history.length} ${ConversationEngine.history.length === 1 ? 'mensaje' : 'mensajes'}`;
+
+          const wrapper = document.createElement('div');
+          wrapper.className = `bubble-enter flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+
+          const bubble = document.createElement('div');
+          if (sender === 'user') {
+            const name = StorageModule.getChildName() || 'Tú';
+            bubble.className = 'max-w-[85%] px-4 py-2.5 rounded-2xl rounded-br-sm bg-emerald-700/85 border border-emerald-400/30 text-white text-sm sm:text-base shadow';
+            bubble.innerHTML = `<span class="block text-[11px] font-bold text-emerald-200 mb-0.5">🧒 ${this.escapeHtml(name)}</span>${this.escapeHtml(text)}`;
+          } else {
+            bubble.className = 'max-w-[85%] px-4 py-2.5 rounded-2xl rounded-bl-sm bg-red-900/80 border border-amber-300/30 text-amber-50 text-sm sm:text-base shadow';
+            bubble.innerHTML = `<span class="block text-[11px] font-bold text-amber-300 mb-0.5">🎅 Papá Noel</span>${this.escapeHtml(text)}`;
+          }
+
+          wrapper.appendChild(bubble);
+          container.appendChild(wrapper);
+          container.scrollTop = container.scrollHeight;
+        },
+
+        escapeHtml(str) {
+          const div = document.createElement('div');
+          div.textContent = str;
+          return div.innerHTML;
+        },
+
+        requireConsentThen(actionFn) {
+          if (StorageModule.hasConsent()) {
+            actionFn();
+            return;
+          }
+          this.pendingActionAfterConsent = actionFn;
+          const modal = document.getElementById('consent-modal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        },
+
+        startConversation() {
+          SoundEffects.playMagicChime();
+          this.sessionActive = true;
+          const savedName = StorageModule.getChildName();
+
+          if (!savedName) {
+            this.waitingForName = true;
+            const greeting = '¡Jo, jo, jo! ¡Hola, pequeño! Soy Papá Noel. ¿Cómo te llamas?';
+            this.appendChatMessage('santa', greeting);
+            SantaVoice.speak(greeting, () => {
+              if (VoiceListener.isSupported && StorageModule.hasConsent()) {
+                VoiceListener.start();
+              } else {
+                document.getElementById('child-text-input').focus();
+              }
+            });
+          } else {
+            this.waitingForName = false;
+            const greeting = `¡Jo, jo, jo! ¡Qué alegría volver a verte, ${savedName}! Estaba aquí en mi taller pensando en ti. ¿Cómo has estado y qué te gustaría contarme hoy?`;
+            this.appendChatMessage('santa', greeting);
+            SantaVoice.speak(greeting, () => {
+              if (VoiceListener.isSupported && StorageModule.hasConsent()) {
+                VoiceListener.start();
+              }
+            });
+          }
+        },
+
+        async handleChildInput(rawText) {
+          const text = (rawText || '').trim();
+          if (!text) return;
+
+          this.sessionActive = true;
+          this.appendChatMessage('user', text);
+
+          // Flujo de identificación inicial por nombre
+          if (this.waitingForName || !StorageModule.getChildName()) {
+            const extractedName = SafetyAndIdentity.extractName(text);
+
+            if (!extractedName) {
+              const retryAsk = '¡Jo, jo, jo! Con el sonido de las campanitas de los renos no alcancé a escuchar bien tu nombre. ¿Me lo repites despacio o lo escribes aquí abajo?';
+              this.appendChatMessage('santa', retryAsk);
+              SantaVoice.speak(retryAsk, () => {
+                if (VoiceListener.isSupported && StorageModule.hasConsent()) VoiceListener.start();
+              });
+              return;
+            }
+
+            StorageModule.setChildName(extractedName);
+            this.waitingForName = false;
+            this.refreshUIState();
+            SoundEffects.playMagicChime();
+
+            const welcomeMsg = `¡Qué alegría conocerte, ${extractedName}! Estaba esperando tu visita aquí en el Polo Norte. Cuéntame, ${extractedName}, ¿qué es lo que más te gusta de la Navidad?`;
+            this.appendChatMessage('santa', welcomeMsg);
+            SantaVoice.speak(welcomeMsg, () => {
+              if (VoiceListener.isSupported && StorageModule.hasConsent()) VoiceListener.start();
+            });
+            return;
+          }
+
+          // Conversación normal con Papá Noel
+          const childName = StorageModule.getChildName();
+          AvatarController.setState('pensando');
+
+          const reply = await ConversationEngine.generateReply(text, childName);
+          this.appendChatMessage('santa', reply);
+
+          SantaVoice.speak(reply, () => {
+            // Activar escucha automática fluida si el micrófono está soportado y autorizado
+            if (this.sessionActive && VoiceListener.isSupported && StorageModule.hasConsent()) {
+              VoiceListener.start();
+            }
+          });
+        },
+
+        handleSpeechError(errorCode) {
+          const notice = document.getElementById('mic-fallback-notice');
+          if (errorCode === 'not-allowed' || errorCode === 'service-not-allowed') {
+            notice.textContent = '🎙️ El permiso del micrófono está desactivado en el navegador. ¡No pasa nada! Puedes escribirle a Papá Noel en el cuadro de texto.';
+            notice.classList.remove('hidden');
+          } else if (errorCode === 'no-speech') {
+            const childName = StorageModule.getChildName();
+            const gentlePrompt = childName
+              ? `¡Jo, jo, jo! No alcancé a oírte, ${childName}. Cuando quieras hablar, toca el botón verde del micrófono o escríbeme aquí abajo.`
+              : '¡Jo, jo, jo! No alcancé a oírte. Toca el botón verde del micrófono para hablar o escríbeme aquí abajo.';
+            document.getElementById('santa-speech-text').textContent = `«${gentlePrompt}»`;
+          }
+        },
+
+        newConversation() {
+          VoiceListener.stop();
+          SantaVoice.stop();
+          ConversationEngine.resetSession();
+          document.getElementById('chat-history').innerHTML =
+            '<p class="text-sm text-slate-400 text-center py-4">¡Listo para una nueva aventura navideña! 🎅✨</p>';
+          document.getElementById('msg-counter').textContent = '0 mensajes';
+          this.startConversation();
+        },
+
+        endConversation() {
+          this.sessionActive = false;
+          VoiceListener.stop();
+          SoundEffects.playMagicChime();
+
+          const childName = StorageModule.getChildName() || 'pequeño';
+          const farewell = `¡Jo, jo, jo! Ha sido maravilloso hablar contigo, ${childName}. Pórtate muy bien, hazle caso a tu familia y nunca dejes de soñar. ¡Feliz Navidad y hasta muy pronto!`;
+          this.appendChatMessage('santa', farewell);
+          SantaVoice.speak(farewell, () => {
+            AvatarController.setState('sonriendo');
+          });
+        },
+
+        openParentModal() {
+          const a = 11 + Math.floor(Math.random() * 12);
+          const b = 6 + Math.floor(Math.random() * 9);
+          this.mathAnswer = a + b;
+          document.getElementById('math-challenge-question').textContent = `${a} + ${b} = ?`;
+          document.getElementById('math-challenge-input').value = '';
+          document.getElementById('math-error-msg').classList.add('hidden');
+
+          document.getElementById('parent-gate-step').classList.remove('hidden');
+          document.getElementById('parent-settings-step').classList.add('hidden');
+          document.getElementById('parent-feedback-banner').classList.add('hidden');
+
+          const modal = document.getElementById('parent-modal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        },
+
+        bindEvents() {
+          // Botón Comenzar conversación
+          document.getElementById('btn-start').addEventListener('click', () => {
+            this.requireConsentThen(() => this.startConversation());
+          });
+
+          // Botón Hablar / Silenciar micrófono
+          document.getElementById('btn-mic').addEventListener('click', () => {
+            this.requireConsentThen(() => {
+              if (!VoiceListener.isSupported) {
+                document.getElementById('mic-fallback-notice').classList.remove('hidden');
+                document.getElementById('child-text-input').focus();
+                return;
+              }
+              if (VoiceListener.isListening) {
+                VoiceListener.stop();
+              } else {
+                VoiceListener.start();
+              }
+            });
+          });
+
+          // Formulario de texto alternativo
+          document.getElementById('text-chat-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('child-text-input');
+            const val = input.value.trim();
+            if (!val) return;
+            input.value = '';
+            VoiceListener.stop();
+            this.handleChildInput(val);
+          });
+
+          // Repetir última respuesta
+          document.getElementById('btn-repeat').addEventListener('click', () => {
+            const text = SantaVoice.lastSpokenText || '¡Jo, jo, jo! Pulsa el botón rojo para comenzar nuestra charla.';
+            VoiceListener.stop();
+            SantaVoice.speak(text);
+          });
+
+          // Nueva conversación
+          document.getElementById('btn-new-chat').addEventListener('click', () => {
+            this.requireConsentThen(() => this.newConversation());
+          });
+
+          // Terminar conversación
+          document.getElementById('btn-end-chat').addEventListener('click', () => {
+            this.endConversation();
+          });
+
+          // Alternar efectos sonoros
+          document.getElementById('btn-toggle-sfx').addEventListener('click', () => {
+            const next = !StorageModule.isSfxEnabled();
+            StorageModule.setSfxEnabled(next);
+            this.refreshUIState();
+            if (next) SoundEffects.playMagicChime();
+          });
+
+          // Modal de Consentimiento de Adulto
+          document.getElementById('btn-accept-consent').addEventListener('click', () => {
+            StorageModule.setConsent(true);
+            const modal = document.getElementById('consent-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (this.pendingActionAfterConsent) {
+              const fn = this.pendingActionAfterConsent;
+              this.pendingActionAfterConsent = null;
+              fn();
+            }
+          });
+
+          document.getElementById('btn-text-only-consent').addEventListener('click', () => {
+            const modal = document.getElementById('consent-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('child-text-input').focus();
+            if (!this.sessionActive) {
+              this.startConversation();
+            }
+          });
+
+          // Modal Control Parental
+          document.getElementById('btn-open-parent-modal').addEventListener('click', () => {
+            this.openParentModal();
+          });
+
+          document.getElementById('btn-close-parent-modal').addEventListener('click', () => {
+            const modal = document.getElementById('parent-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+          });
+
+          document.getElementById('parent-gate-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = parseInt(document.getElementById('math-challenge-input').value, 10);
+            if (val === this.mathAnswer) {
+              document.getElementById('parent-gate-step').classList.add('hidden');
+              document.getElementById('parent-settings-step').classList.remove('hidden');
+              document.getElementById('parent-child-name').value = StorageModule.getChildName();
+              document.getElementById('parent-gemini-key').value = StorageModule.getGeminiKey();
+            } else {
+              document.getElementById('math-error-msg').classList.remove('hidden');
+            }
+          });
+
+          document.getElementById('btn-save-child-name').addEventListener('click', () => {
+            const raw = document.getElementById('parent-child-name').value.trim();
+            const formatted = raw
+              ? raw.split(' ').slice(0, 2).map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ')
+              : '';
+            StorageModule.setChildName(formatted);
+            this.waitingForName = !formatted;
+            this.refreshUIState();
+            this.showParentFeedback(formatted ? `Nombre actualizado a "${formatted}".` : 'Nombre borrado. Papá Noel volverá a preguntarlo.');
+          });
+
+          document.getElementById('btn-save-gemini-key').addEventListener('click', () => {
+            const key = document.getElementById('parent-gemini-key').value.trim();
+            StorageModule.setGeminiKey(key);
+            this.refreshUIState();
+            this.showParentFeedback(
+              key
+                ? 'Clave de Gemini API guardada solo en este navegador.'
+                : 'Clave eliminada. Activado el Modo Mágico Local 100% gratuito.'
+            );
+          });
+
+          document.getElementById('btn-wipe-all-data').addEventListener('click', () => {
+            VoiceListener.stop();
+            SantaVoice.stop();
+            StorageModule.clearAll();
+            ConversationEngine.resetSession();
+            this.waitingForName = true;
+            this.sessionActive = false;
+            document.getElementById('parent-child-name').value = '';
+            document.getElementById('parent-gemini-key').value = '';
+            document.getElementById('chat-history').innerHTML =
+              '<p class="text-sm text-slate-400 text-center py-4">Datos borrados correctamente 🧹✨</p>';
+            document.getElementById('msg-counter').textContent = '0 mensajes';
+            document.getElementById('santa-speech-text').textContent =
+              '«¡Jo, jo, jo! Pulsa el botón rojo de abajo para comenzar nuestra charla mágica.»';
+            this.refreshUIState();
+            this.showParentFeedback('Todos los datos locales fueron eliminados de este dispositivo.');
+          });
+        },
+
+        showParentFeedback(msg) {
+          const banner = document.getElementById('parent-feedback-banner');
+          banner.textContent = msg;
+          banner.classList.remove('hidden');
+        }
+      };
+
+      window.addEventListener('DOMContentLoaded', () => {
+        AppController.init();
+      });
+    })();
+  </script>
+</body>
+</html>
